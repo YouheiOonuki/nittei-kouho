@@ -67,7 +67,7 @@
     // 時間帯は決まった種類と HH:MM だけ（共有リンクから改行などが .ics に入らないように。K191 段 3 F3）
     if (['none', 'lunch', 'night', 'custom'].indexOf(d.time.kind) < 0) d.time = defaults().time;
     ['from', 'to'].forEach(function (k) { if (!/^\d{2}:\d{2}$/.test(String(d.time[k] || ''))) d.time[k] = ''; });
-    d.count = Math.max(1, Math.min(31, parseInt(d.count, 10) || 6));
+    d.count = Math.max(K.COUNT.min, Math.min(K.COUNT.max, parseInt(d.count, 10) || 6));
     d.stage = d.stage === 2 ? 2 : 1;
     return d;
   }
@@ -83,13 +83,11 @@
     if (on && i < 0) list.push(d);
     if (!on && i >= 0) list.splice(i, 1);
   }
-  var MAX_DAYS = 366;
-
   // --- 候補の計算 ---
   function compute() {
     var r = { warnings: [], days: [], auto: [], final: [], stage2: [] };
     if (state.end < state.start) { r.warnings.push('期間の終わりが始まりより前になっています。'); return r; }
-    if (Calc.diffDays(state.start, state.end) >= MAX_DAYS) { r.warnings.push('期間は 1 年以内にしてください。'); return r; }
+    if (Calc.diffDays(state.start, state.end) >= K.MAX_DAYS) { r.warnings.push('期間は 1 年以内にしてください。'); return r; }
     var missing = Calc.missingHolidayYears(state.start, state.end, K.HOLIDAY_YEARS);
     if (state.skipHolidays && missing.length) {
       r.warnings.push(missing.join('・') + ' 年は祝日データがありません（対応は ' + K.HOLIDAY_YEARS.from + '〜' + K.HOLIDAY_YEARS.to + ' 年）。その年の祝日は、カレンダーで NG にしてください。');
@@ -164,7 +162,7 @@
   });
   on('time-from', 'input', function (e) { state.time.from = e.target.value; update(); });
   on('time-to', 'input', function (e) { state.time.to = e.target.value; update(); });
-  on('count', 'input', function (e) { var n = parseInt(e.target.value, 10); if (n >= 1 && n <= 31) { state.count = n; update(); } });
+  on('count', 'input', function (e) { var n = parseInt(e.target.value, 10); if (n >= K.COUNT.min && n <= K.COUNT.max) { state.count = n; update(); } });
   document.querySelectorAll('input[name="mode"]').forEach(function (r) {
     r.addEventListener('change', function () { if (r.checked) { state.mode = r.value; update(); } });
   });
