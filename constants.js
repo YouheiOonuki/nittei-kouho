@@ -1,5 +1,5 @@
 // ===========================
-// 日程調整 候補日ジェネレーター — 祝日データ（値・出典・確認日をセットで）
+// 日程調整 候補日ジェネレーター — 祝日データ（値・出典・確認日をセットで）と、入力の範囲の数
 // 内閣府「国民の祝日」の CSV（syukujitsu.csv）から、対応する年の分だけを写したもの
 // 翌年の祝日は内閣府が例年 2 月ごろに公表する。公表されたら HOLIDAYS と HOLIDAY_YEARS.to・CHECKED を更新する
 // ブラウザでは window.Constants、Node（テスト）では module.exports で使う
@@ -11,6 +11,9 @@
     CHECKED: '2026-09-23',                 // 下の出典と突き合わせた日
     STALE_MONTHS: 12,                      // 確認日からこの月数がたったら画面に注意を出す
     HOLIDAY_YEARS: { from: 2025, to: 2027 },
+    // 入力の範囲の数。index.html の min・max は JS が無くても効く値なので直書きのまま持ち、tests/ranges.test.js でここと突き合わせる（Q-421）
+    COUNT: { min: 1, max: 31 },            // 候補の数（#count の min・max）
+    MAX_DAYS: 366,                         // 期間の上限: 始まりと終わりの日の差がこれ以上なら候補を出さない
     SOURCE: {
       label: '「国民の祝日」について（昭和30年〜の祝日の CSV）',
       publisher: '内閣府',
