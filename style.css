@@ -127,6 +127,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2) 1.1rem; margin-bottom: var(--sp-2); }   /* 折れた行の間 8px（QUEUE Q-473） */
 .footer-nav a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--muted); text-decoration: none; }
 .footer-nav a:hover, .footer-nav a[aria-current="page"] { color: var(--accent); }
+/* 使い方へのリンクだけの行（section.card の直下の p）も押せる高さに。同じ型に文中のリンクの行が在るので、箱を class link-row で名指しする（QUEUE Q-582。seido-keisan の Q-560 と同じ形。tests/link-row.test.js） */
+:where(html:not([data-skin="base"])) :where(.link-row) > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 /* ===== 日程調整 候補日ジェネレーター固有 ===== */
 /* 色は皮のトークンだけ。日曜・祝日は --error（面に 5.64・暗い面に 7.25）、NG は --error の字と枠に取り消し線、対象外は --bg-2 の地と --muted の字。土曜は色分けしない（色だけで意味を伝えない、DESIGN 6 章） */
