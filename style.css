@@ -152,7 +152,7 @@ label.inline + label.inline { margin-top: var(--sp-2); }   /* 縦に並んだ選
 .notice { margin-bottom: var(--sp-3); }
 .notice p + p { margin-top: var(--sp-1); }
 
-.calendar { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--sp-3) var(--sp-6); align-items: start; }
+.calendar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: var(--sp-3) var(--sp-6); align-items: start; }   /* 19rem より狭い画面では 1 列を画面の幅に（320 幅で横にあふれていた。QUEUE Q-521） */
 .month { border-collapse: collapse; width: 100%; table-layout: fixed; }
 .month caption { font-weight: 700; text-align: left; padding: var(--sp-1) 0; }
 .month th { font-size: var(--fs-s); color: var(--muted); font-weight: 700; padding: var(--sp-1) 0; }
@@ -170,6 +170,13 @@ label.inline + label.inline { margin-top: var(--sp-2); }   /* 縦に並んだ選
 .day.is-ng { background: var(--card); color: var(--error); border-color: var(--error); text-decoration: line-through; }
 .day.is-hol::after { content: ''; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: var(--radius); background: currentColor; }
 .day.is-anchor { outline: 3px solid var(--accent); outline-offset: 1px; }
+/* 狭い画面では暦の所だけカードの内側の余白（左右 16px）を使い、升の間を 4px → 2px にして、390・360 幅で升の幅を 44px 以上に（QUEUE Q-521。
+   390 幅の内訳: main の余白 16×2・カードの線 1×2・カードの余白 16×2・td の余白 2×2 で、升は 42.3px だった）。320 幅は 7×44 が収まらず 38.8px のまま */
+@media screen and (max-width: 30em) {
+  .calendar { margin-inline: calc(-1 * var(--sp-4)); }
+  .month caption { padding-inline: var(--sp-4); }   /* 月の名前はほかの欄の字と同じ位置に */
+  .month td { padding: 1px; }
+}
 .legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font-size: var(--fs-s); color: var(--muted); margin-top: var(--sp-3); }
 .lg-cell { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius); border: 1px solid var(--input-border); font-size: var(--fs-s); margin-left: var(--sp-2); }
 .lg-cell.is-pick { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
