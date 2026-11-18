@@ -152,7 +152,9 @@ label.inline + label.inline { margin-top: var(--sp-2); }   /* 縦に並んだ選
 .notice { margin-bottom: var(--sp-3); }
 .notice p + p { margin-top: var(--sp-1); }
 
-.calendar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: var(--sp-3) var(--sp-6); align-items: start; }   /* 19rem より狭い画面では 1 列を画面の幅に（320 幅で横にあふれていた。QUEUE Q-521） */
+.calendar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: var(--sp-3) var(--sp-6); align-items: start; }
+/* 列の下限 21rem = 升 44px × 7 ＋ td の余白 2px × 2 × 7。これより狭い列に 2 列並べると升が 44px を切る（19rem では 698〜761 幅で 39.4〜43.9px。QUEUE Q-569）。
+   21rem より狭い画面では 1 列を画面の幅に（320 幅で横にあふれていた。QUEUE Q-521） */
 .month { border-collapse: collapse; width: 100%; table-layout: fixed; }
 .month caption { font-weight: 700; text-align: left; padding: var(--sp-1) 0; }
 .month th { font-size: var(--fs-s); color: var(--muted); font-weight: 700; padding: var(--sp-1) 0; }
