@@ -14,6 +14,9 @@
     // 入力の範囲の数。index.html の min・max は JS が無くても効く値なので直書きのまま持ち、tests/ranges.test.js でここと突き合わせる（Q-421）
     COUNT: { min: 1, max: 31 },            // 候補の数（#count の min・max）
     MAX_DAYS: 366,                         // 期間の上限: 始まりと終わりの日の差がこれ以上なら候補を出さない
+    // 開いた時の既定（Q-440）: 候補の数と、終わりの日を始まりの日の何日後にするか（来週の月曜から 4 週目の日曜まで）。
+    // 画面と使い方の例「4 週間で 6 候補」と tests/ranges.test.js で突き合わせる
+    DEFAULT: { count: 6, span: 27 },
     SOURCE: {
       label: '「国民の祝日」について（昭和30年〜の祝日の CSV）',
       publisher: '内閣府',
