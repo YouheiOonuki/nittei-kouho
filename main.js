@@ -43,9 +43,9 @@
     var t = today();
     var start = Calc.addDays(t, 7 - ((Calc.dow(t) + 6) % 7));   // 来週の月曜
     return {
-      title: '', start: start, end: Calc.addDays(start, 27),
+      title: '', start: start, end: Calc.addDays(start, K.DEFAULT.span),
       weekdays: [false, true, true, true, true, true, false], skipHolidays: true,
-      time: { kind: 'night', from: '19:00', to: '' }, count: 6, mode: 'spread',
+      time: { kind: 'night', from: '19:00', to: '' }, count: K.DEFAULT.count, mode: 'spread',
       ng: [], added: [], removed: [],
       twoStage: false, checked: [], stage: 1, title2: '',
       kind: 'mail', dateStyle: 'slash', deadline: '',
@@ -61,13 +61,13 @@
     if (!Array.isArray(d.weekdays) || d.weekdays.length !== 7) d.weekdays = defaults().weekdays;
     d.weekdays = d.weekdays.map(Boolean);
     if (!Calc.isDate(d.start)) d.start = defaults().start;
-    if (!Calc.isDate(d.end)) d.end = Calc.addDays(d.start, 27);
+    if (!Calc.isDate(d.end)) d.end = Calc.addDays(d.start, K.DEFAULT.span);
     if (d.deadline && !Calc.isDate(d.deadline)) d.deadline = '';
     if (!d.time || typeof d.time !== 'object') d.time = defaults().time;
     // 時間帯は決まった種類と HH:MM だけ（共有リンクから改行などが .ics に入らないように。K191 段 3 F3）
     if (['none', 'lunch', 'night', 'custom'].indexOf(d.time.kind) < 0) d.time = defaults().time;
     ['from', 'to'].forEach(function (k) { if (!/^\d{2}:\d{2}$/.test(String(d.time[k] || ''))) d.time[k] = ''; });
-    d.count = Math.max(K.COUNT.min, Math.min(K.COUNT.max, parseInt(d.count, 10) || 6));
+    d.count = Math.max(K.COUNT.min, Math.min(K.COUNT.max, parseInt(d.count, 10) || K.DEFAULT.count));
     d.stage = d.stage === 2 ? 2 : 1;
     return d;
   }
