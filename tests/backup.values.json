@@ -1,0 +1,19 @@
+{
+  "module": "calc.js",
+  "tool": "nittei-kouho",
+  "data": {
+    "draft": {
+      "title": "打ち合わせ",
+      "start": "2026-10-05",
+      "end": "2026-11-01",
+      "ng": [
+        "2026-10-07"
+      ],
+      "added": [],
+      "removed": []
+    }
+  },
+  "required": [
+    "draft"
+  ]
+}
