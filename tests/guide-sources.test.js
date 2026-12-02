@@ -1,4 +1,5 @@
-// guide が挙げる外の出どころが、どれも constants.js の url にあるか（CHECKED はその出どころを確かめた日。Q-266）。
+// guide が挙げる外の出どころが、どれも constants.js の url にあるか（CHECKED はその出どころを確かめた日。denki-dai Q-264・loan-sim Q-265・nittei-kouho Q-266）。
+// 正本は youheioonuki.github.io の tools/common/guide-sources.test.js。repo の値を持たない（頁は guide.html、url は constants.js の木から取る。yorozu-plans D1324・Q-1579）。
 // 最終確認日の突き合わせの本体は guide-date.test.js（正本の写し）と guide-date.values.json
 const test = require('node:test');
 const assert = require('node:assert/strict');
