@@ -23,6 +23,12 @@
       url: 'https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html',
       csv: 'https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv',   // 2026-09-23 に取得し、下の 54 日と完全に一致することを確認（CSV は 2027 年まで）
     },
+    // 年末年始（年をまたぐ。両端を含む）。12 月 29 日から翌年の 1 月 3 日まで: 行政機関の休日に関する法律 1 条 1 項 3 号
+    YEAR_END: {
+      from: '12-29', to: '01-03',
+      CHECKED: '2026-12-22',               // 下の条文と突き合わせた日
+      SOURCE: { label: '行政機関の休日に関する法律', url: 'https://laws.e-gov.go.jp/law/363AC0000000091' },
+    },
     // 振替休日・国民の休日は「休日」
     HOLIDAYS: {
       '2025-01-01': '元日', '2025-01-13': '成人の日', '2025-02-11': '建国記念の日', '2025-02-23': '天皇誕生日',
