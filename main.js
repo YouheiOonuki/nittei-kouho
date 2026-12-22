@@ -44,7 +44,7 @@
     var start = Calc.addDays(t, 7 - ((Calc.dow(t) + 6) % 7));   // 来週の月曜
     return {
       title: '', start: start, end: Calc.addDays(start, K.DEFAULT.span),
-      weekdays: [false, true, true, true, true, true, false], skipHolidays: true,
+      weekdays: [false, true, true, true, true, true, false], skipHolidays: true, skipYearEnd: true,
       time: { kind: 'night', from: '19:00', to: '' }, count: K.DEFAULT.count, mode: 'spread',
       ng: [], added: [], removed: [],
       twoStage: false, checked: [], stage: 1, title2: '',
@@ -62,6 +62,8 @@
     d.weekdays = d.weekdays.map(Boolean);
     if (!Calc.isDate(d.start)) d.start = defaults().start;
     if (!Calc.isDate(d.end)) d.end = Calc.addDays(d.start, K.DEFAULT.span);
+    // 年末年始の選びが無い頃の保存・リンク・ファイルは「外さない」と読む（開いただけで候補が変わらないように。Q-2271）
+    if (typeof s.skipYearEnd !== 'boolean') d.skipYearEnd = false;
     if (d.deadline && !Calc.isDate(d.deadline)) d.deadline = '';
     if (!d.time || typeof d.time !== 'object') d.time = defaults().time;
     // 時間帯は決まった種類と HH:MM だけ（共有リンクから改行などが .ics に入らないように。K191 段 3 F3）
@@ -92,7 +94,7 @@
     if (state.skipHolidays && missing.length) {
       r.warnings.push(missing.join('・') + ' 年は祝日データがありません（対応は ' + K.HOLIDAY_YEARS.from + '〜' + K.HOLIDAY_YEARS.to + ' 年）。その年の祝日は、カレンダーで NG にしてください。');
     }
-    r.days = Calc.eligibleDays({ start: state.start, end: state.end, weekdays: state.weekdays, holidays: K.HOLIDAYS, skipHolidays: state.skipHolidays, ng: state.ng });
+    r.days = Calc.eligibleDays({ start: state.start, end: state.end, weekdays: state.weekdays, holidays: K.HOLIDAYS, skipHolidays: state.skipHolidays, yearEnd: state.skipYearEnd ? K.YEAR_END : null, ng: state.ng });
     r.auto = Calc.pick(r.days, state.count, state.mode);
     var set = {};
     r.auto.forEach(function (d) { if (!has(state.removed, d)) set[d] = true; });
@@ -128,6 +130,7 @@
     $('end').value = state.end;
     dowBoxes.forEach(function (cb, i) { cb.checked = state.weekdays[i]; });
     $('skip-hol').checked = state.skipHolidays;
+    $('skip-yearend').checked = state.skipYearEnd;
     $('time-kind').value = state.time.kind;
     $('time-from').value = state.time.from || '';
     $('time-to').value = state.time.to || '';
@@ -154,6 +157,7 @@
   });
   on('end', 'change', function (e) { if (Calc.isDate(e.target.value)) { state.end = e.target.value; update(); } });
   on('skip-hol', 'change', function (e) { state.skipHolidays = e.target.checked; update(); });
+  on('skip-yearend', 'change', function (e) { state.skipYearEnd = e.target.checked; update(); });
   on('time-kind', 'change', function (e) {
     state.time.kind = e.target.value;
     if (state.time.kind === 'custom' && !state.time.from) { state.time.from = '18:30'; $('time-from').value = '18:30'; }
@@ -249,7 +253,7 @@
     else if (has(state.ng, d)) { cls += ' is-ng'; status = 'NG'; }
     else if (has(res.final, d)) { cls += ' is-pick'; status = '候補'; }
     else if (has(res.days, d)) { cls += ' is-ok'; status = '選べる日'; }
-    else { cls += ' is-off'; status = hol && state.skipHolidays ? '祝日' : '対象外の曜日'; }
+    else { cls += ' is-off'; status = hol && state.skipHolidays ? '祝日' : state.skipYearEnd && Calc.isYearEnd(d, K.YEAR_END) ? '年末年始' : '対象外の曜日'; }
     if (hol) { cls += ' is-hol'; label += ' ' + hol; b.title = hol; }
     if (anchor === d) cls += ' is-anchor';
     var w = Calc.dow(d);
@@ -390,7 +394,7 @@
     var fmt = [state.title.trim() || '用件なし', optText($('kind'))];
     if (state.deadline) fmt.push('期限 ' + Calc.formatDate(state.deadline, state.dateStyle));
     window.YorozuScreen.detailsSummary({
-      'opt-days': (days || 'なし') + '・' + (state.skipHolidays ? '祝日を外す' : '祝日を外さない'),
+      'opt-days': (days || 'なし') + '・' + (state.skipHolidays ? '祝日を外す' : '祝日を外さない') + '・' + (state.skipYearEnd ? '年末年始を外す' : '年末年始を外さない'),
       'opt-time': time,
       'opt-cal': (state.ng.length ? 'NG ' + state.ng.length + ' 日' : 'NG なし') + (state.added.length || state.removed.length ? '・手で調整した日あり' : ''),
       'opt-format': fmt.join('・'),

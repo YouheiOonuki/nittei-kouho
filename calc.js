@@ -25,10 +25,13 @@
     return out;
   }
 
+  /** 年末年始（年をまたぐ span = { from: 'MM-DD', to: 'MM-DD' }）の日か */
+  function isYearEnd(d, span) { var md = d.slice(5); return md >= span.from || md <= span.to; }
+
   /**
    * 条件に合う日の一覧
    * opts = { start, end, weekdays: [日..土の 7 個の true/false], holidays: { 'YYYY-MM-DD': '名前' },
-   *          skipHolidays: true, ng: ['YYYY-MM-DD', ...] }
+   *          skipHolidays: true, yearEnd: 外す年末年始の { from, to }（外さないなら null）, ng: ['YYYY-MM-DD', ...] }
    */
   function eligibleDays(opts) {
     var ng = {};
@@ -37,6 +40,7 @@
     return range(opts.start, opts.end).filter(function (d) {
       if (!opts.weekdays[dow(d)]) return false;
       if (opts.skipHolidays && hol[d]) return false;
+      if (opts.yearEnd && isYearEnd(d, opts.yearEnd)) return false;
       return !ng[d];
     });
   }
@@ -247,7 +251,7 @@
   }
 
   var Calc = {
-    DOW: DOW, addDays: addDays, dow: dow, diffDays: diffDays, isDate: isDate, weekOf: weekOf, range: range,
+    DOW: DOW, addDays: addDays, dow: dow, diffDays: diffDays, isDate: isDate, weekOf: weekOf, range: range, isYearEnd: isYearEnd,
     eligibleDays: eligibleDays, missingHolidayYears: missingHolidayYears, pick: pick, maxPerWeek: maxPerWeek,
     carryOver: carryOver, formatDate: formatDate, formatTime: formatTime, buildText: buildText, toICS: toICS,
     backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup,
