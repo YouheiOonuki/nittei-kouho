@@ -39,7 +39,7 @@ test('会の名前の字数: 1 段目と 2 段目の欄の maxlength が同じ',
 
 test('候補の数の目安「5〜8 日」: 画面のラベル・画面の紹介文・使い方の 3 か所で同じ', () => {
   const found = [
-    ...[...INDEX.matchAll(/候補の数（(\d+)〜(\d+) 日が答えやすい）/g)],
+    ...[...INDEX.matchAll(/候補の数<span class="v3-sub">(\d+)〜(\d+) 日が答えやすい</g)],
     ...[...INDEX.matchAll(/候補日の数は (\d+)〜(\d+) 日が目安/g)],
     ...[...GUIDE.matchAll(/目安は <strong>(\d+)〜(\d+) 日<\/strong>/g)],
   ].map((m) => [Number(m[1]), Number(m[2])]);
