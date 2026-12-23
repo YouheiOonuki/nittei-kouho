@@ -58,7 +58,7 @@ test('開いた時の既定（Q-440）: 候補の数と期間は芯の DEFAULT �
   assert.ok(K.DEFAULT.span < K.MAX_DAYS);
 });
 
-test('例「4 週間で 6 候補なら、同じ週は 2 日まで」: 画面と使い方の 2 か所が、芯の既定と、ばらけさせたときの結果に合う', () => {
+test('例「4 週間で 6 候補なら、同じ週は 2 日まで」: 画面と使い方の 2 か所が、芯の既定と、分散させたときの結果に合う', () => {
   const C = require('../calc.js');
   const found = [INDEX, GUIDE].map((t) => t.match(/（例：(\d+) 週間で (\d+) 候補なら、同じ週は (\d+) 日まで）/));
   found.forEach((m) => assert.ok(m, '例の文が無い'));
@@ -66,7 +66,7 @@ test('例「4 週間で 6 候補なら、同じ週は 2 日まで」: 画面と�
     const [weeks, count, perWeek] = m.slice(1).map(Number);
     assert.equal(weeks * 7, K.DEFAULT.span + 1, '既定の期間（始まりの日をふくめて）');
     assert.equal(count, K.DEFAULT.count, '既定の候補の数');
-    // 月曜から既定の期間の平日（祝日なし）をばらけさせて選ぶと、同じ週は perWeek 日まで
+    // 月曜から既定の期間の平日（祝日なし）を分散させて選ぶと、同じ週は perWeek 日まで
     const days = C.eligibleDays({ start: '2026-10-05', end: C.addDays('2026-10-05', K.DEFAULT.span), weekdays: [false, true, true, true, true, true, false], holidays: {}, skipHolidays: true, ng: [] });
     assert.equal(C.maxPerWeek(C.pick(days, count, 'spread')), perWeek);
   }

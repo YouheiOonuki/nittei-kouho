@@ -84,7 +84,7 @@
 
     <!-- 2. 結果: 候補日と貼り付ける文面 -->
     <section class="card" id="result-card" tabindex="-1" aria-labelledby="h-out">
-      <h2 id="h-out">貼り付ける文面</h2>
+      <h2 id="h-out">日程調整の文面</h2>
       <div id="warnings" class="notice" hidden></div>
       <p id="pick-summary" class="pick-summary" aria-live="polite"></p>
       <div class="tabs" role="tablist" aria-label="文面の形式" id="stage-tabs" hidden>
@@ -102,7 +102,7 @@
       <p id="copy-msg" class="small" aria-live="polite"></p>
       <div id="next-links" class="next-links" hidden>
         <p><a href="../tabi-shiori/">日程が決まったら旅のしおりを作る</a></p>
-        <p><a href="../easy-split/">当日の精算は傾斜割り勘で（幹事0円・2次会の合算）</a></p>
+        <p><a href="../easy-split/">当日の精算は割り勘（多め・少なめ）で。幹事0円・2次会の合算も</a></p>
         <p><a href="../web-roulette/">ルーレット・くじ引き</a></p>
         <p><a href="../bingo/">ビンゴ</a></p>
       </div>
@@ -154,7 +154,7 @@
         </p>
         <div class="btn-row">
           <button type="button" class="btn" id="reset-pick">自動で選び直す</button>
-          <button type="button" class="btn" id="clear-ng">NG をすべて消す</button>
+          <button type="button" class="btn" id="clear-ng">NG をすべて解除</button>
         </div>
       </details>
 
@@ -191,7 +191,7 @@
         <summary>選び方: <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>選び方</legend>
-          <label class="inline"><input type="radio" name="mode" value="spread"> ばらけさせる（同じ週に固めない）</label>
+          <label class="inline"><input type="radio" name="mode" value="spread"> 分散させる（同じ週に固めない）</label>
           <label class="inline"><input type="radio" name="mode" value="early"> 早い順</label>
         </fieldset>
       </details>
@@ -214,12 +214,12 @@
     <details class="card opt" id="file-box">
       <summary>条件の共有・ファイルへの書き出し</summary>
       <div class="btn-row">
-        <button type="button" class="btn" id="share">この条件を開くリンクをコピー</button>
+        <button type="button" class="btn" id="share">この結果のリンクをコピー</button>
       </div>
       <div class="btn-row">
         <button type="button" class="btn" id="backup-export">ファイルに書き出す</button>
         <button type="button" class="btn" id="backup-import">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="nittei-kouho_">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="nittei-kouho_">保存したデータをすべて削除（初期状態に戻す）</button>
         <input type="file" id="backup-file" accept=".json,application/json" hidden>
       </div>
       <p id="file-msg" class="small" aria-live="polite"></p>
@@ -237,9 +237,9 @@
       <li>「カレンダーに仮押さえ（.ics）」で、候補日を自分のカレンダーに仮の予定として入れられます。</li>
       </ul>
       <h3>候補の選び方のしくみ</h3>
-      <p>候補日の数は 5〜8 日が目安です。「ばらけさせる」を選ぶと、候補が期間全体に散らばり、同じ週に固まらないように選びます（例：4 週間で 6 候補なら、同じ週は 2 日まで）。週ごとに曜日もずらします。忙しい人がいる会合では、「2 段階で調整する」にチェックを入れると、1 段目の候補から残った日を選び、2 段目の文面をすぐに作れます。祝日・振替休日・国民の休日は、内閣府「国民の祝日」についての一覧（CSV）をもとにしています。</p>
+      <p>候補日の数は 5〜8 日が目安です。「分散させる」を選ぶと、候補が期間全体に散らばり、同じ週に固まらないように選びます（例：4 週間で 6 候補なら、同じ週は 2 日まで）。週ごとに曜日もずらします。忙しい人がいる会合では、「2 段階で調整する」にチェックを入れると、1 段目の候補から残った日を選び、2 段目の文面をすぐに作れます。祝日・振替休日・国民の休日は、内閣府「国民の祝日」についての一覧（CSV）をもとにしています。</p>
       <h3>注意</h3>
-      <p>祝日の一覧は内閣府の公表をもとにしていますが、送る前に日付と曜日をご確認ください。会社の休業日などの休みは入っていないので、カレンダーで NG にしてください。入力中の条件は、この端末のブラウザ（localStorage、キー nittei-kouho_draft）にだけ保存され、外部には送信されません。「この条件を開くリンクをコピー」で作るリンクには、用件や NG の日などの条件が含まれるので、渡した相手には条件が見えます。</p>
+      <p>祝日の一覧は内閣府の公表をもとにしていますが、送る前に日付と曜日をご確認ください。会社の休業日などの休みは入っていないので、カレンダーで NG にしてください。入力中の条件は、この端末のブラウザ（localStorage、キー nittei-kouho_draft）にだけ保存され、外部には送信されません。「この結果のリンクをコピー」で作るリンクには、用件や NG の日などの条件が含まれるので、渡した相手には条件が見えます。</p>
       <p>依頼文の書き方とよくある質問は<a href="./guide.html">日程調整 候補日ジェネレーターの使い方</a>に。</p>
     </details>
     <!-- /about-tool -->
