@@ -398,7 +398,7 @@
       'opt-time': time,
       'opt-cal': (state.ng.length ? 'NG ' + state.ng.length + ' 日' : 'NG なし') + (state.added.length || state.removed.length ? '・手で調整した日あり' : ''),
       'opt-format': fmt.join('・'),
-      'opt-mode': state.mode === 'early' ? '早い順' : 'ばらけさせる',
+      'opt-mode': state.mode === 'early' ? '早い順' : '分散させる',
       'opt-two': state.twoStage ? 'する' : 'しない',
     });
   }

@@ -41,7 +41,7 @@ test('受け入れ: 条件に合う日が候補の数より少ないときは、
   assert.equal(C.pick(days, 6, 'early').length, 3);
 });
 
-test('受け入れ: ばらけさせるモードで、4 週間・6 候補なら同じ週は 2 日まで', () => {
+test('受け入れ: 分散させるモードで、4 週間・6 候補なら同じ週は 2 日まで', () => {
   const days = C.eligibleDays(opts());
   const picked = C.pick(days, 6, 'spread');
   assert.equal(picked.length, 6);
@@ -51,7 +51,7 @@ test('受け入れ: ばらけさせるモードで、4 週間・6 候補なら�
   assert.equal(new Set(picked.map(C.weekOf)).size, 4);
 });
 
-test('ばらけさせる: いろいろな期間・数で、週の偏りは切り上げ（数 ÷ 週）まで、重複なし', () => {
+test('分散させる: いろいろな期間・数で、週の偏りは切り上げ（数 ÷ 週）まで、重複なし', () => {
   for (const [end, n] of [['2026-10-18', 3], ['2026-11-01', 8], ['2026-11-29', 5], ['2026-12-27', 12], ['2026-10-09', 5]]) {
     const days = C.eligibleDays(opts({ end }));
     const picked = C.pick(days, n, 'spread');
@@ -61,7 +61,7 @@ test('ばらけさせる: いろいろな期間・数で、週の偏りは切り
   }
 });
 
-test('ばらけさせる: 週によって曜日がずれる（同じ曜日ばかりにならない）', () => {
+test('分散させる: 週によって曜日がずれる（同じ曜日ばかりにならない）', () => {
   const picked = C.pick(C.eligibleDays(opts({ end: '2026-11-29' })), 8, 'spread');
   assert.ok(new Set(picked.map(C.dow)).size >= 3, JSON.stringify(picked));
 });

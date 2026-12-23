@@ -54,7 +54,7 @@
 
   /**
    * 候補を count 個選ぶ
-   * mode: 'spread'（期間全体にばらけさせ、同じ週に固まらないようにする）| 'early'（早い順）
+   * mode: 'spread'（期間全体に分散させ、同じ週に固まらないようにする）| 'early'（早い順）
    */
   function pick(days, count, mode) {
     count = Math.max(0, Math.min(count | 0, days.length));
