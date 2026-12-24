@@ -176,6 +176,18 @@
     ]).join('\n');
   }
 
+  // --- 面の字: 出来上がる物の 1 行と、その条件 ---
+  function madeText(n) { return '候補日 ' + n + '日の文面'; }
+  /** 使う曜日の名（平日・土日・毎日・月水金） */
+  function weekdaysName(w) {
+    var on = [1, 2, 3, 4, 5, 6, 0].filter(function (i) { return w[i]; }).map(function (i) { return DOW[i]; }).join('');
+    return { '月火水木金': '平日', '土日': '土日', '月火水木金土日': '毎日' }[on] || on;
+  }
+  function madeBy(s) {
+    var md = function (d) { return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }, time = formatTime(s.time).trim();
+    return md(s.start) + '〜' + md(s.end) + ' の' + weekdaysName(s.weekdays) + (time ? '・' + time : '');
+  }
+
   // --- .ics（候補日をカレンダーに仮押さえする用） ---
 
   function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, function (c) { return '\\' + c; }).replace(/\r\n|\r|\n/g, '\\n').replace(/[\x00-\x08\x0b-\x1f\x7f]/g, ''); }
@@ -241,19 +253,19 @@
     if (o.version !== BACKUP_VERSION) {
       return { ok: false, error: typeof o.version === 'number' && o.version > BACKUP_VERSION
         ? '新しい版のツールで書き出したファイルのため読み込めません。ページを再読み込みしてから、もう一度お試しください。'
-        : 'ファイルの形式が正しくないため読み込めません。この道具の「ファイルに書き出す」で保存したファイルを選んでください。' };
+        : 'ファイルの形式が正しくないため読み込めません。このツールの「ファイルに書き出す」で保存したファイルを選んでください。' };
     }
     var data = o.data;
     var missing = !data || typeof data !== 'object' || Array.isArray(data) ||
       (requiredKeys || []).some(function (k) { return data[k] === undefined || data[k] === null; });
-    if (missing) return { ok: false, error: 'ファイルの中身が足りないため読み込めません。この道具の「ファイルに書き出す」で保存したファイルを選んでください。' };
+    if (missing) return { ok: false, error: 'ファイルの中身が足りないため読み込めません。このツールの「ファイルに書き出す」で保存したファイルを選んでください。' };
     return { ok: true, data: data };
   }
 
   var Calc = {
     DOW: DOW, addDays: addDays, dow: dow, diffDays: diffDays, isDate: isDate, weekOf: weekOf, range: range, isYearEnd: isYearEnd,
     eligibleDays: eligibleDays, missingHolidayYears: missingHolidayYears, pick: pick, maxPerWeek: maxPerWeek,
-    carryOver: carryOver, formatDate: formatDate, formatTime: formatTime, buildText: buildText, toICS: toICS,
+    carryOver: carryOver, formatDate: formatDate, formatTime: formatTime, buildText: buildText, madeText: madeText, weekdaysName: weekdaysName, madeBy: madeBy, toICS: toICS,
     backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;

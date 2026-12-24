@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -42,51 +42,65 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
+  <!-- 面の 1 行と文面は main.js で書くので、書き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>日程調整 候補日ジェネレーター</h1>
-    <p class="subtitle">期間と曜日を選ぶだけで、祝日を外した日程調整の候補日と、フォーム・メール・LINEに貼る文面を作成。登録不要。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 上端の固定バー（yorozu-plans の SCREEN.md 1.1・D59）。結果が画面の外にあるときだけ screen.js が出す。読み込み時は hidden -->
-  <div class="fixbar" id="fixbar" role="status" hidden>
-    <a href="#result-card"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 面が画面の外にある間、上端に出す 1 行。押すとコピーする（SCREEN.md 1.1「v3 の頁」）。候補が無い間は出ない -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <button type="button"><span id="fixbar-text"></span><b id="fixbar-do">コピーする</b></button>
   </div>
 
-  <!-- 画面の骨組み「入力 → 結果」（SCREEN.md 1.1）: 期間と候補の数 → 候補日と文面 → くわしく入れる → 保存・共有 -->
-  <main class="app-main">
+  <main class="v3-make">
 
-    <div class="notice shared-notice" id="shared-notice" role="status" hidden><strong>共有された条件</strong> <button type="button" class="link-btn" id="shared-new">自分の条件で新しく作る</button></div>
+    <h1>日程調整 候補日ジェネレーター</h1>
 
-    <!-- data-keep: 祝日の出どころ（内閣府の一覧と年の範囲）と入力の扱い。値の出典を画面に置く決まり（D117 と同じ役目） -->
-    <p class="badge" id="asof" data-keep>祝日は内閣府の一覧（<span id="hol-years"></span>）で外します・入力は外部に送信しません</p>
+    <!-- 面: 出来上がる物の 1 行・条件・主のボタン 1 つ -->
+    <section class="v3-out" id="result-card" tabindex="-1" aria-label="候補日">
+      <div class="v3-say2" aria-live="polite">
+        <p class="v3-made" id="made"></p>
+        <p class="v3-by" id="made-by"></p>
+      </div>
+      <button type="button" class="btn-primary" id="copy">コピーする</button>
+    </section>
 
-    <!-- 1. 必須の入力: 期間と候補の数。曜日・時間帯などは結果の後ろの「くわしく入れる」 -->
-    <fieldset class="card req">
-      <legend>条件</legend>
-      <div class="grid2">
-        <div class="field">
+    <!-- 主な入力 -->
+    <div class="v3-set">
+      <div class="notice shared-notice" id="shared-notice" role="status" hidden><strong>共有された条件</strong> <button type="button" class="link-btn" id="shared-new">自分の条件で新しく作る</button></div>
+      <fieldset>
+        <legend class="visually-hidden">条件</legend>
+        <div class="v3-f">
           <label for="start">期間の始まり</label>
-          <input type="date" id="start">
+          <span class="v3-v is-date"><input type="date" id="start"></span>
         </div>
-        <div class="field">
+        <div class="v3-f">
           <label for="end">期間の終わり</label>
-          <input type="date" id="end">
+          <span class="v3-v is-date"><input type="date" id="end"></span>
         </div>
-      </div>
-      <div class="field">
-        <label for="count">候補の数（5〜8 日が答えやすい）</label>
-        <input type="number" id="count" inputmode="numeric" min="1" max="31" step="1">
-      </div>
-    </fieldset>
+        <div class="v3-f">
+          <label for="count">候補の数<span class="v3-sub">5〜8 日が答えやすい</span></label>
+          <span class="v3-v"><input type="number" id="count" inputmode="numeric" min="1" max="31" step="1"></span>
+        </div>
+      </fieldset>
+    </div>
 
-    <!-- 2. 結果: 候補日と貼り付ける文面 -->
-    <section class="card" id="result-card" tabindex="-1" aria-labelledby="h-out">
+    <!-- 出来上がりの見本（コピーされる文面そのもの） -->
+    <section class="v3-sample" id="sample" aria-labelledby="h-out">
       <h2 id="h-out">日程調整の文面</h2>
       <div id="warnings" class="notice" hidden></div>
-      <p id="pick-summary" class="pick-summary" aria-live="polite"></p>
       <div class="tabs" role="tablist" aria-label="文面の形式" id="stage-tabs" hidden>
         <button type="button" role="tab" id="tab-s1" aria-selected="true" aria-controls="out-panel">1 段目</button>
         <button type="button" role="tab" id="tab-s2" aria-selected="false" aria-controls="out-panel" tabindex="-1">2 段目</button>
@@ -95,23 +109,18 @@
         <label for="output" class="visually-hidden">文面</label>
         <textarea id="output" rows="12" readonly></textarea>
       </div>
+      <p id="pick-summary" class="small" aria-live="polite"></p>
       <div class="btn-row">
-        <button type="button" class="btn btn-primary" id="copy">すべてコピー</button>
         <button type="button" class="btn" id="ics">カレンダーに仮押さえ（.ics）</button>
       </div>
       <p id="copy-msg" class="small" aria-live="polite"></p>
-      <div id="next-links" class="next-links" hidden>
-        <p><a href="../tabi-shiori/">日程が決まったら旅のしおりを作る</a></p>
-        <p><a href="../easy-split/">当日の精算は割り勘（多め・少なめ）で。幹事0円・2次会の合算も</a></p>
-        <p><a href="../web-roulette/">ルーレット・くじ引き</a></p>
-        <p><a href="../bingo/">ビンゴ</a></p>
-      </div>
     </section>
 
-    <!-- 3. くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
-    <div class="opts">
-      <details class="card opt" id="opt-days">
-        <summary>曜日・祝日: <span class="opt-state"></span></summary>
+    <!-- 折りたたみの設定。summary に今の状態を出す。開いた状態は保存しない -->
+    <div class="v3-fold">
+      <div class="opts v3-opts">
+      <details class="v3-opt" id="opt-days">
+        <summary>曜日・祝日 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>使う曜日</legend>
           <div class="dow-row" id="weekdays"></div>
@@ -120,8 +129,8 @@
         <label class="inline field"><input type="checkbox" id="skip-yearend"> 年末年始（12/29〜1/3）を外す</label>
       </details>
 
-      <details class="card opt" id="opt-time">
-        <summary>時間帯: <span class="opt-state"></span></summary>
+      <details class="v3-opt" id="opt-time">
+        <summary>時間帯 <span class="opt-state"></span></summary>
         <div class="field">
           <label for="time-kind">時間帯</label>
           <select id="time-kind">
@@ -136,8 +145,8 @@
         </div>
       </details>
 
-      <details class="card opt" id="opt-cal">
-        <summary>カレンダーで調整: <span class="opt-state"></span></summary>
+      <details class="v3-opt" id="opt-cal">
+        <summary>カレンダーで調整 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>日付を押したときの動き</legend>
           <label class="inline"><input type="radio" name="tap" value="ng" checked> 都合の悪い日（NG）にする／戻す</label>
@@ -147,10 +156,10 @@
         <p id="range-msg" class="small" aria-live="polite"></p>
         <div id="calendar" class="calendar"></div>
         <p class="legend-row">
-          <span class="lg-cell is-pick">7</span>候補
-          <span class="lg-cell is-ok">7</span>選べる日
-          <span class="lg-cell is-ng">7</span>NG
-          <span class="lg-cell is-off">7</span>対象外・祝日
+          <span class="lg"><span class="lg-cell is-pick">7</span>候補</span>
+          <span class="lg"><span class="lg-cell is-ok">7</span>選べる日</span>
+          <span class="lg"><span class="lg-cell is-ng">7</span>NG</span>
+          <span class="lg"><span class="lg-cell is-off">7</span>対象外・祝日</span>
         </p>
         <div class="btn-row">
           <button type="button" class="btn" id="reset-pick">自動で選び直す</button>
@@ -158,8 +167,8 @@
         </div>
       </details>
 
-      <details class="card opt" id="opt-format">
-        <summary>用件・文面の形式: <span class="opt-state"></span></summary>
+      <details class="v3-opt" id="opt-format">
+        <summary>用件・文面の形式 <span class="opt-state"></span></summary>
         <div class="field">
           <label for="title">用件（文面に入ります）</label>
           <input type="text" id="title" maxlength="40" placeholder="例：懇親会、定例ミーティング">
@@ -187,8 +196,8 @@
         </div>
       </details>
 
-      <details class="card opt" id="opt-mode">
-        <summary>選び方: <span class="opt-state"></span></summary>
+      <details class="v3-opt" id="opt-mode">
+        <summary>選び方 <span class="opt-state"></span></summary>
         <fieldset class="field">
           <legend>選び方</legend>
           <label class="inline"><input type="radio" name="mode" value="spread"> 分散させる（同じ週に固めない）</label>
@@ -196,8 +205,8 @@
         </fieldset>
       </details>
 
-      <details class="card opt" id="opt-two">
-        <summary>2 段階で調整する: <span class="opt-state"></span></summary>
+      <details class="v3-opt" id="opt-two">
+        <summary>2 段階で調整する <span class="opt-state"></span></summary>
         <label class="inline field"><input type="checkbox" id="two-stage"> 忙しい人（役員など）に先に聞き、残った日で次の人たちに聞く</label>
         <div id="two-box" hidden>
           <p class="small">1 段目の文面を送り、回答で残った日にチェックを付けると、その日だけで 2 段目の文面を作ります。</p>
@@ -208,10 +217,13 @@
           </div>
         </div>
       </details>
+      </div>
     </div>
 
-    <!-- 4. 保存・共有 -->
-    <details class="card opt" id="file-box">
+    <div class="v3-rest">
+      <div class="v3-opts">
+    <!-- 保存・共有 -->
+    <details class="v3-opt" id="file-box">
       <summary>条件の共有・ファイルへの書き出し</summary>
       <div class="btn-row">
         <button type="button" class="btn" id="share">この結果のリンクをコピー</button>
@@ -226,14 +238,14 @@
     </details>
 
     <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+    <details class="about-tool v3-opt no-print" id="about-tool">
+      <summary>使い方・しくみ・注意</summary>
       <h3>日程調整 候補日ジェネレーターでできること</h3>
       <p>用件・期間・使う曜日・時間帯・候補の数を入れると、日程調整の候補日を選び、メール・チャット、Forms の選択肢、LINE の 3 つの形式の依頼文を作ります。祝日・振替休日は自動で外れます。</p>
       <h3>使い方の要点</h3>
       <ul>
       <li>条件を入れると、カレンダーに候補が自動で選ばれます。都合の悪い日を押すと NG になり、別の日が選び直されます。</li>
-      <li>形式を選び、「すべてコピー」で貼り付けます。回答の期限を入れると文面に入ります。</li>
+      <li>形式を選び、「コピーする」で貼り付けます。回答の期限を入れると文面に入ります。</li>
       <li>「カレンダーに仮押さえ（.ics）」で、候補日を自分のカレンダーに仮の予定として入れられます。</li>
       </ul>
       <h3>候補の選び方のしくみ</h3>
@@ -244,13 +256,22 @@
     </details>
     <!-- /about-tool -->
 
-    <section class="card">
-      <p class="link-row"><a href="./guide.html">使い方・候補日は何日がよいか・2 段階調整・よくある質問</a></p>
-    </section>
+      </div>
+
+      <div class="v3-end">
+        <p class="link-row"><a href="./guide.html">使い方・候補日は何日がよいか・2 段階調整・よくある質問</a></p>
+        <p><a href="../tabi-shiori/">旅のしおり</a></p>
+        <p><a href="../easy-split/">割り勘（多め・少なめ）</a></p>
+        <p><a href="../web-roulette/">ルーレット・くじ引き</a></p>
+        <p><a href="../bingo/">ビンゴ</a></p>
+      </div>
+      <!-- 祝日の出どころ（内閣府の一覧と年の範囲）と入力の扱い。値の出典を画面に置く決まり（D117 と同じ役目） -->
+      <p class="small" id="asof">祝日は内閣府の一覧（<span id="hol-years"></span>）。入力は外部に送信しません</p>
+    </div>
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><li><a href="https://yorozu-craft.com/atsumari/">イベント・幹事</a></li><!-- yorozu-foot:end -->
@@ -266,6 +287,7 @@
   <script src="./used.js"></script>
   <script src="./constants.js"></script>
   <script src="./screen.js"></script>
+  <script src="./screen-v3.js"></script>
   <script src="./calc.js"></script>
   <script src="./reset-storage.js"></script>
   <script src="./main.js"></script>

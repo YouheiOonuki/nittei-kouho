@@ -88,8 +88,8 @@
   // --- 候補の計算 ---
   function compute() {
     var r = { warnings: [], days: [], auto: [], final: [], stage2: [] };
-    if (state.end < state.start) { r.warnings.push('期間の終わりが始まりより前になっています。'); return r; }
-    if (Calc.diffDays(state.start, state.end) >= K.MAX_DAYS) { r.warnings.push('期間は 1 年以内にしてください。'); return r; }
+    if (state.end < state.start) { r.error = '期間の終わりが始まりより前になっています。'; return r; }
+    if (Calc.diffDays(state.start, state.end) >= K.MAX_DAYS) { r.error = '期間は 1 年以内にしてください。'; return r; }
     var missing = Calc.missingHolidayYears(state.start, state.end, K.HOLIDAY_YEARS);
     if (state.skipHolidays && missing.length) {
       r.warnings.push(missing.join('・') + ' 年は祝日データがありません（対応は ' + K.HOLIDAY_YEARS.from + '〜' + K.HOLIDAY_YEARS.to + ' 年）。その年の祝日は、カレンダーで NG にしてください。');
@@ -211,7 +211,7 @@
   function renderCalendar(res) {
     var box = $('calendar');
     box.textContent = '';
-    if (!res.days.length && res.warnings.length && state.end < state.start) return;
+    if (res.error) return;
     var first = state.start.slice(0, 7), last = state.end.slice(0, 7);
     var ym = first;
     while (ym <= last) {
@@ -298,27 +298,47 @@
   function renderOutput(res) {
     var dates = outputDates(res);
     var text;
-    if (state.twoStage && state.stage === 2 && !dates.length) text = '（1 段目の回答で残った日に、上でチェックを付けてください）';
+    if (state.twoStage && state.stage === 2 && !dates.length) text = '（「2 段階で調整する」で、1 段目の回答で残った日にチェックを付けてください）';
     else if (!dates.length) text = '（候補がありません。条件を見直してください）';
     else text = Calc.buildText(state.kind, { dates: dates, dateStyle: state.dateStyle, time: state.time, title: outputTitle(), deadline: state.deadline });
     $('output').value = text;
     $('output').rows = Math.min(20, Math.max(6, text.split('\n').length + 1));
     $('copy').disabled = !dates.length;
     $('ics').disabled = !dates.length;
-    $('next-links').hidden = !dates.length;
   }
 
-  function copyText(text, okMsg) {
-    var done = function () { $('copy-msg').textContent = okMsg; };
+  // --- 面（出来上がる物の 1 行・条件・主のボタン）と、上端の固定バー ---
+  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'copy', jump: 'result-card', text: 'fixbar-text', onClick: copyOutput });
+  function renderFace(res) {
+    var n = outputDates(res).length, second = state.twoStage && state.stage === 2;
+    var made = n ? Calc.madeText(n) : res.error || (second && res.final.length ? '2 段目の候補日がまだありません。' : '条件に合う日がありません。');
+    $('made').textContent = made;
+    $('made').setAttribute('data-len', n ? '' : 't');
+    $('made-by').textContent = n ? (second ? '2 段目・' : '') + Calc.madeBy(state) : '';
+    bar.set(n ? made : '');
+    copyLabel('コピーする');
+  }
+  var copyTimer = 0;
+  function copyLabel(t) {
+    clearTimeout(copyTimer);
+    if ($('copy').textContent !== t) $('copy').textContent = $('fixbar-do').textContent = t;
+  }
+  function copyOutput() {
+    if ($('copy').disabled) return;
+    var done = function () {
+      $('copy-msg').textContent = '';
+      copyLabel('コピーしました');
+      copyTimer = setTimeout(function () { copyLabel('コピーする'); }, 3000);
+    };
     var fallback = function () {
       var ta = $('output');
       ta.focus(); ta.select();
       $('copy-msg').textContent = '文面を選択しました。コピーしてください（長押し →「コピー」、または Ctrl+C）。';
     };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText($('output').value).then(done, fallback);
     else fallback();
   }
-  on('copy', 'click', function () { copyText($('output').value, 'コピーしました。そのまま貼り付けられます。'); });
+  on('copy', 'click', copyOutput);
   on('share', 'click', function () {
     var url = location.href.split('#')[0] + toShareHash(state);
     history.replaceState(null, '', url);
@@ -366,28 +386,10 @@
     }, function () { $('file-msg').textContent = 'ファイルを読み取れませんでした。'; });
   });
 
-  // --- 上端の固定バーと「くわしく入れる」の状態表示（screen.js。yorozu-plans の SCREEN.md 1.1） ---
-  // 読み込み時から結果が出ているので、利用者がスクロールか入力をするまではバーを出さない（CLS を出さない）
-  var bar = window.YorozuScreen.fixedBar({ bar: 'fixbar', watch: 'out-panel', jump: 'result-card', text: 'fixbar-text' });
-  var barArmed = false;
-  function armBar() {
-    if (barArmed) return;
-    barArmed = true;
-    window.removeEventListener('scroll', armBar);
-    document.removeEventListener('input', armBar);
-    document.removeEventListener('change', armBar);
-    updateBar();
-  }
-  window.addEventListener('scroll', armBar, { passive: true });
-  document.addEventListener('input', armBar);
-  document.addEventListener('change', armBar);
-  function updateBar() {
-    var n = lastRes ? outputDates(lastRes).length : 0;
-    bar.set(barArmed && n ? '候補 ' + n + ' 日' : '');
-  }
+  // --- 折りたたみの設定の、今の状態の表示（screen.js） ---
   function optText(sel) { return sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : ''; }
   function updateSummaries() {
-    var days = [1, 2, 3, 4, 5, 6, 0].filter(function (i) { return state.weekdays[i]; }).map(function (i) { return Calc.DOW[i]; }).join('');
+    var days = Calc.weekdaysName(state.weekdays);
     var time = state.time.kind === 'custom'
       ? (state.time.from || '') + '〜' + (state.time.to || '')
       : optText($('time-kind'));
@@ -409,18 +411,29 @@
     renderCalendar(res);
     renderStage1(res);
     renderOutput(res);
+    renderFace(res);
   }
+  // 狭い幅では、設定が文面の下に在る。文面の行の数が替わっても、触っている所が動かないようにする
+  // （Safari は自分で直さず、押した丸や四角に focus も移さないので、最後に触った物で測る。日付・チェックの一覧は描き直すので、その箱で測る）
+  var touched = null;
+  ['input', 'change', 'click'].forEach(function (t) {
+    document.addEventListener(t, function (e) { touched = e.target.closest && (e.target.closest('#calendar, #stage1-list') || e.target.closest('.v3-make *')); }, true);
+  });
   function update() {
+    var y = touched && touched.getBoundingClientRect().top;
+    draw();
+    if (touched && touched.getClientRects().length) window.scrollBy(0, touched.getBoundingClientRect().top - y);
+  }
+  function draw() {
     if (!fromShare) store.set('draft', state);
     var res = compute();
     lastRes = res;
     $('warnings').hidden = !res.warnings.length;
     $('warnings').innerHTML = '';
     res.warnings.forEach(function (w) { var p = document.createElement('p'); p.textContent = w; $('warnings').appendChild(p); });
-    $('pick-summary').textContent = '候補 ' + res.final.length + ' 日（選べる日 ' + res.days.length + ' 日のうち）' +
+    $('pick-summary').textContent = res.error ? '' : '候補 ' + res.final.length + ' 日（選べる日 ' + res.days.length + ' 日のうち）' +
       (state.added.length || state.removed.length ? '。手で調整した日があります' : '');
     render(res);
-    updateBar();
     updateSummaries();
     window.yzUsed?.();
   }
@@ -445,4 +458,5 @@
   $('hol-years').textContent = K.HOLIDAY_YEARS.from + '〜' + K.HOLIDAY_YEARS.to + ' 年';
   fillForm();
   update();
+  document.documentElement.classList.remove('js-loading');
 })();
