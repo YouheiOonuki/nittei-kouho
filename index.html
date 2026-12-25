@@ -84,11 +84,11 @@
         <legend class="visually-hidden">条件</legend>
         <div class="v3-f">
           <label for="start">期間の始まり</label>
-          <span class="v3-v is-date"><input type="date" id="start"></span>
+          <span class="v3-v is-date"><input type="date" id="start" max="2099-12-31"></span>
         </div>
         <div class="v3-f">
           <label for="end">期間の終わり</label>
-          <span class="v3-v is-date"><input type="date" id="end"></span>
+          <span class="v3-v is-date"><input type="date" id="end" max="2099-12-31"></span>
         </div>
         <div class="v3-f">
           <label for="count">候補の数<span class="v3-sub">5〜8 日が答えやすい</span></label>
@@ -191,7 +191,7 @@
           </div>
           <div class="field">
             <label for="deadline">回答の期限（任意）</label>
-            <input type="date" id="deadline">
+            <input type="date" id="deadline" max="2099-12-31">
           </div>
         </div>
       </details>
