@@ -99,3 +99,11 @@ test('文面の欄は中の行数に合わせて伸び、画面の高さの 6 �
     }
   } finally { await b.close(); }
 });
+
+test('日付の欄は max を持つ（無いと、8 けたを続けて打った時に年が 6 けたになって空になる）', () => {
+  for (const file of ['index.html']) {
+    const inputs = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').match(/<input type="date"[^>]*>/g);
+    assert.ok(inputs.length);
+    for (const t of inputs) assert.match(t, / max="2099-12-31"/);
+  }
+});
