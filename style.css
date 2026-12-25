@@ -199,7 +199,12 @@ label.inline + label.inline { margin-top: var(--sp-2); }   /* 縦に並んだ選
 .tabs button { background: none; border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 0 var(--sp-3); min-height: var(--tap); color: var(--muted); font-family: inherit; }
 .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 
-#output { width: 100%; font-family: inherit; line-height: 1.6; resize: vertical; }
+/* 文面の欄: 同じ字を ::after で同じ所に組み、その高さに欄を合わせる。画面の高さの 6 割を越えた時だけ、欄の中が動く */
+.out-fit { display: grid; }
+.out-fit::after { content: attr(data-text) ' '; visibility: hidden; border: var(--line-input) solid; padding: var(--sp-1) var(--sp-3); font-size: max(1rem, 16px); }
+.out-fit::after, #output { grid-area: 1 / 1; box-sizing: border-box; width: 100%; min-width: 0; max-height: 60vh; max-height: 60svh; line-height: 1.6; white-space: pre-wrap; overflow-wrap: break-word; }
+.out-fit::after { overflow: hidden; }
+#output { height: 100%; font-family: inherit; resize: none; }
 
 /* 共有リンクで開いたときの案内 */
 .shared-notice { margin: 0 0 var(--sp-3); }   /* 見た目は皮の .notice */

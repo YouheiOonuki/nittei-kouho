@@ -74,3 +74,28 @@ test('触っている所が動かない（ブラウザの位置の直しを切�
     }
   } finally { await b.close(); }
 });
+
+test('文面の欄は中の行数に合わせて伸び、画面の高さの 6 割を越えた時だけ欄の中が動く', { skip: !hasPw && 'playwright が無い' }, async () => {
+  const b = await require('playwright').chromium.launch();
+  try {
+    for (const [width, height] of [[320, 568], [390, 664], [390, 844], [1280, 800]]) {
+      const p = await b.newPage({ viewport: { width, height } });
+      await p.route(/^https?:/, (r) => r.abort());
+      await p.clock.setFixedTime(new Date('2026-12-24T03:00:00Z'));
+      await p.goto(url);
+      for (const n of [1, 3, 10, 20]) for (const kind of ['mail', 'forms', 'line']) {
+        const m = await p.evaluate(([c, k]) => {
+          const put = (id, v, ev) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(ev, { bubbles: true })); };
+          put('count', c, 'input'); put('kind', k, 'change');
+          const o = document.getElementById('output');
+          return { h: o.offsetHeight, over: o.scrollHeight - o.clientHeight, page: document.documentElement.scrollWidth <= innerWidth };
+        }, [String(n), kind]);
+        const at = `${width}x${height} ${kind} ${n}: ${JSON.stringify(m)}`;
+        assert.ok(m.h <= height * 0.6 + 1, at);
+        assert.ok(m.over <= 0 || m.h >= height * 0.6 - 1, at);
+        assert.ok(m.page, at);
+      }
+      await p.close();
+    }
+  } finally { await b.close(); }
+});
