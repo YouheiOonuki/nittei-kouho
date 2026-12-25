@@ -302,7 +302,7 @@
     else if (!dates.length) text = '（候補がありません。条件を見直してください）';
     else text = Calc.buildText(state.kind, { dates: dates, dateStyle: state.dateStyle, time: state.time, title: outputTitle(), deadline: state.deadline });
     $('output').value = text;
-    $('output').rows = Math.min(20, Math.max(6, text.split('\n').length + 1));
+    $('out-fit').setAttribute('data-text', text);   // 欄の高さは CSS がこの字から決める
     $('copy').disabled = !dates.length;
     $('ics').disabled = !dates.length;
   }
